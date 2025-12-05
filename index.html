@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireframe UX - Flujo de Compra Optimizado (3 Pantallas)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos base para simular un diseño de festival oscuro y moderno */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d1a; /* Fondo muy oscuro */
+        }
+        .wireframe-container {
+            max-width: 420px; /* Simulación de vista móvil */
+            /* CAMBIO CLAVE: Usamos min-h-[90vh] para que crezca si es necesario */
+            min-height: 90vh; 
+            margin: 20px auto;
+            border: 8px solid #2d2d4d; /* Marco oscuro */
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: #1a1a2e; /* Fondo principal oscuro */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            color: #f0f0f0; /* Texto claro */
+        }
+        .screen {
+            display: none;
+            /* CAMBIO CLAVE: Quitamos la altura fija (height: 100%) y el overflow 'auto' */
+            flex-direction: column;
+            justify-content: space-between;
+            /* overflow-y: auto; -- Eliminado para evitar la barra de desplazamiento */
+            flex-grow: 1; /* Permite que ocupe todo el espacio disponible */
+        }
+        /* Indicador de pasos con efecto neón */
+        .step-indicator {
+            background-color: #333355;
+            height: 4px;
+            width: 100%;
+            margin-bottom: 1rem;
+            border-radius: 2px;
+        }
+        .step-indicator-active {
+            background-color: #ff33cc; /* Rosa neón */
+            box-shadow: 0 0 5px #ff33cc, 0 0 10px #ff33cc;
+            height: 4px;
+            width: 33.33%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+        /* Estilo de la tarjeta de abono */
+        .card-ticket {
+            border: 1px solid #333355;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #21213d;
+        }
+        .card-ticket.selected {
+            border: 2px solid #66ffff; /* Borde azul claro neón */
+            background: linear-gradient(135deg, #2a2a47 0%, #313150 100%);
+            box-shadow: 0 0 8px rgba(102, 255, 255, 0.4);
+        }
+    </style>
+    <script>
+        // Función para cambiar de pantalla
+        function navigate(toScreenId, fromScreenId) {
+            const currentScreen = document.getElementById(fromScreenId);
+            const nextScreen = document.getElementById(toScreenId);
+            
+            if (currentScreen) currentScreen.style.display = 'none';
+            if (nextScreen) nextScreen.style.display = 'flex';
+
+            // Actualizar indicador de pasos
+            const step = document.getElementById('step-progress');
+            if (toScreenId === 'screen-1') step.style.width = '33.33%';
+            else if (toScreenId === 'screen-2') step.style.width = '66.66%';
+            else if (toScreenId === 'screen-3') step.style.width = '100%';
+            
+            // Actualizar el paso en el header
+            const stepText = document.getElementById('step-text');
+            if (toScreenId === 'screen-1') stepText.textContent = 'Paso 1 de 3: Elige tu Abono';
+            else if (toScreenId === 'screen-2') stepText.textContent = 'Paso 2 de 3: Datos y Confirmación';
+            else if (toScreenId === 'screen-3') stepText.textContent = 'Paso 3 de 3: Finalización';
+
+
+            // Guardar selección de abono (simulación)
+            if (fromScreenId === 'screen-1' && toScreenId === 'screen-2') {
+                const selected = document.querySelector('.card-ticket.selected');
+                const type = selected ? selected.getAttribute('data-type') : 'Abono General';
+                const price = selected ? selected.getAttribute('data-price') : '129€';
+                const total = selected && type === 'Abono General' ? '134€' : '250€';
+                
+                document.getElementById('summary-type').textContent = type;
+                document.getElementById('summary-price').textContent = price;
+                document.getElementById('final-payment-amount').textContent = total;
+            }
+        }
+
+        // Función para seleccionar abono
+        function selectAbono(element) {
+            document.querySelectorAll('.card-ticket').forEach(card => {
+                card.classList.remove('selected');
+                card.classList.remove('shadow-lg');
+            });
+            element.classList.add('selected');
+            element.classList.add('shadow-lg');
+            
+            // Desbloquear botón de continuar (simulación)
+            const continueBtn = document.getElementById('continue-btn');
+            continueBtn.disabled = false;
+            continueBtn.classList.remove('bg-gray-700', 'cursor-not-allowed');
+            continueBtn.classList.add('bg-[#ff33cc]', 'hover:bg-[#ff1aab]');
+        }
+
+        // Función de inicialización para mostrar la primera pantalla
+        function initApp() {
+            document.getElementById('screen-1').style.display = 'flex';
+            document.getElementById('continue-btn').disabled = true;
+            document.getElementById('continue-btn').classList.add('bg-gray-700', 'cursor-not-allowed');
+            navigate('screen-1'); // Inicializa texto del paso
+        }
+        window.onload = initApp;
+    </script>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="wireframe-container">
+        <!-- HEADER: Indicador de progreso -->
+        <header class="p-4 border-b border-[#333355] bg-[#1a1a2e]">
+            <div class="step-indicator">
+                <div id="step-progress" class="step-indicator-active"></div>
+            </div>
+            <p id="step-text" class="text-xs text-[#a0a0a0] font-semibold uppercase">Paso 1 de 3: Elige tu Abono</p>
+        </header>
+
+        <!-- PANTALLA 1: Selección de Abono (Énfasis en la Claridad y Atractivo) -->
+        <div id="screen-1" class="screen">
+            <!-- CAMBIO: Contenedor de contenido con padding horizontal (px-3) para margen lateral -->
+            <div class="content flex-grow pb-6 px-3"> 
+                <h1 class="text-2xl font-extrabold mb-2 text-[#66ffff]">¡Asegura tu Lugar!</h1>
+                <p class="text-sm text-[#a0a0a0] mb-6">Rediseño UX: Opciones claras y transparencia en los costes.</p>
+                
+                <!-- Tarjeta de Abono General -->
+                <div class="card-ticket p-4 mb-4 rounded-xl hover:shadow-xl transition duration-300" 
+                     onclick="selectAbono(this)" data-type="Abono General" data-price="129€">
+                    <h2 class="font-bold text-xl border-b border-[#333355] pb-2 mb-2 text-white">Abono General 🎟️</h2>
+                    <ul class="text-xs text-[#a0a0a0] list-disc pl-5 space-y-1 mt-3">
+                        <li>Acceso total a 3 días de música.</li>
+                        <li>Entrada y salida limitadas del recinto.</li>
+                    </ul>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="text-2xl font-extrabold text-[#ff33cc]">129€</span>
+                        <span class="text-xs text-[#a0a0a0]">Precio Base</span>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Abono VIP -->
+                <div class="card-ticket p-4 rounded-xl hover:shadow-xl transition duration-300" 
+                     onclick="selectAbono(this)" data-type="Abono VIP" data-price="240€">
+                    <h2 class="font-bold text-xl border-b border-[#333355] pb-2 mb-2 text-white">Abono VIP ✨</h2>
+                    <ul class="text-xs text-[#a0a0a0] list-disc pl-5 space-y-1 mt-3">
+                        <li>Acceso prioritario (sin colas) y zona exclusiva.</li>
+                        <li>Barra, baños premium y zona de descanso.</li>
+                    </ul>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="text-2xl font-extrabold text-[#ff33cc]">240€</span>
+                        <span class="text-xs text-[#a0a0a0]">Precio Base</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de navegación -->
+            <!-- CAMBIO: Eliminado -mx-4 para alinear el botón con el contenido -->
+            <div class="footer p-4 pt-0 px-3"> 
+                <button id="continue-btn" onclick="navigate('screen-2', 'screen-1')" 
+                        class="w-full text-white font-bold py-3 rounded-lg shadow-lg transition duration-150 cursor-not-allowed">
+                    Continuar con la Selección
+                </button>
+                <p class="text-xs text-center text-[#a0a0a0] mt-3">Sólo 2 pasos más para la experiencia completa.</p>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: Resumen del Pedido y Contacto (Proceso Simplificado) -->
+        <div id="screen-2" class="screen" style="display:none;">
+            <!-- CAMBIO: Contenedor de contenido con padding horizontal (px-3) para margen lateral -->
+            <div class="content flex-grow px-3">
+                <h1 class="text-2xl font-extrabold mb-4 text-[#66ffff]">Confirma tu Reserva</h1>
+                <p class="text-sm text-[#a0a0a0] mb-6">UX Optimización: Recopilamos **solo** los datos esenciales para tu entrada.</p>
+
+                <!-- Resumen de Abono -->
+                <div class="bg-[#21213d] p-4 rounded-xl mb-6 border border-[#333355] shadow-md">
+                    <h2 class="font-semibold text-sm mb-2 uppercase text-[#a0a0a0]">Detalle del Pedido</h2>
+                    <div class="flex justify-between text-lg font-bold text-white">
+                        <span id="summary-type">Abono General</span>
+                        <span id="summary-price">129€</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-[#ff33cc] mt-1">
+                        <span>Costes de Gestión y Servicios</span>
+                        <span>+5€ (Simulado)</span>
+                    </div>
+                    <div class="flex justify-between text-xl font-extrabold mt-3 border-t border-[#333355] pt-2 text-[#66ffff]">
+                        <span>TOTAL ESTIMADO</span>
+                        <span id="final-payment-amount">134€</span>
+                    </div>
+                </div>
+
+                <!-- Formulario de Contacto Mínimo -->
+                <h2 class="font-semibold text-base mb-3 border-b pb-1 text-white border-[#333355]">Datos Esenciales</h2>
+                <!-- Se mantuvo mb-6 aquí para la separación entre el último input y el footer -->
+                <div class="space-y-4 mb-6"> 
+                    <input type="email" placeholder="Correo Electrónico (Para recibir la entrada)" 
+                           class="w-full p-3 border border-[#333355] rounded-lg text-sm bg-[#21213d] text-white focus:border-[#ff33cc] focus:outline-none placeholder-[#a0a0a0]">
+                    <input type="text" placeholder="Nombre Completo del Titular" 
+                           class="w-full p-3 border border-[#333355] rounded-lg text-sm bg-[#21213d] text-white focus:border-[#ff33cc] focus:outline-none placeholder-[#a0a0a0]">
+                    <input type="tel" placeholder="Teléfono de Contacto (Opcional, para notificaciones)" 
+                           class="w-full p-3 border border-[#333355] rounded-lg text-sm bg-[#21213d] text-white focus:border-[#ff33cc] focus:outline-none placeholder-[#a0a0a0]">
+                </div>
+            </div>
+
+            <!-- Botones de navegación -->
+            <!-- CAMBIO: Eliminado -mx-4 para alinear el botón con el contenido -->
+            <div class="footer p-4 pt-0 px-3 flex flex-col space-y-3">
+                <button onclick="navigate('screen-3', 'screen-2')" 
+                        class="w-full bg-[#66ffff] text-black font-bold py-3 rounded-lg shadow-lg hover:bg-[#a0ffff] transition duration-150">
+                    Proceder al Pago
+                </button>
+                <button onclick="navigate('screen-1', 'screen-2')" 
+                        class="w-full text-sm text-[#ff33cc] font-semibold py-2 rounded-lg hover:bg-[#21213d] transition duration-150">
+                    ← Volver a Selección de Abono
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: Confirmación de Éxito y Siguientes Pasos -->
+        <div id="screen-3" class="screen text-center justify-center items-center" style="display:none;">
+            <!-- Contenedor de contenido con padding horizontal (px-3) para margen lateral -->
+            <div class="content flex-grow flex flex-col items-center justify-center px-3">
+                <div class="text-5xl mb-6 text-[#66ffff]">✅</div>
+                <h1 class="text-2xl font-extrabold mb-3 text-white">¡Reserva Completada!</h1>
+                <p class="text-sm text-[#a0a0a0] mb-8 max-w-[80%]">UX Final: Tu pedido ha sido procesado. Solo falta la confirmación de pago para asegurar tu entrada. Revisa tu correo.</p>
+
+                <ul class="text-left text-sm space-y-3 p-4 bg-[#21213d] rounded-xl w-full border border-[#333355]">
+                    <li class="flex items-center text-white"><span class="font-bold mr-2 text-[#ff33cc]">1.</span> Revisa el correo electrónico: [Email del Usuario]</li>
+                    <li class="flex items-center text-white"><span class="font-bold mr-2 text-[#ff33cc]">2.</span> Completa el pago de **<span id="final-payment-amount-3">134€</span>** en el enlace seguro.</li>
+                    <li class="flex items-center text-[#66ffff] font-semibold"><span class="font-bold mr-2 text-[#ff33cc]">3.</span> ¡Nos vemos en el festival! 🎉</li>
+                </ul>
+                <div class="text-xs text-[#a0a0a0] mt-4">Rediseñamos para que fuera simple y rápido.</div>
+            </div>
+            
+            <!-- Botón de navegación -->
+            <!-- CAMBIO: Eliminado -mx-4 para alinear el botón con el contenido -->
+            <div class="footer p-4 pt-0 px-3">
+                <button onclick="window.location.reload()" 
+                        class="w-full bg-[#ff33cc] text-white font-bold py-3 rounded-lg shadow-lg hover:bg-[#ff1aab] transition duration-150">
+                    Volver al Home del Festival
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <script>
+        // Clonar el valor de la pantalla 2 a la pantalla 3
+        function updateFinalPayment() {
+            const amount = document.getElementById('final-payment-amount').textContent;
+            document.getElementById('final-payment-amount-3').textContent = amount;
+        }
+
+        // Sobreescribir el init para actualizar el campo de la pantalla 3 después de la navegación
+        const originalNavigate = navigate;
+        navigate = function(toScreenId, fromScreenId) {
+            originalNavigate(toScreenId, fromScreenId);
+            if (toScreenId === 'screen-3') {
+                updateFinalPayment();
+            }
+        };
+    </script>
+</body>
+</html>
